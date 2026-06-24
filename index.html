@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Git & GitHub Command Reference</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --accent: #a78bfa;
+      --accent-dim: rgba(167,139,250,0.18);
+      --accent-border: rgba(167,139,250,0.45);
+      --accent-text: #c4b5fd;
+      --glass-bg: rgba(255,255,255,0.05);
+      --glass-border: rgba(255,255,255,0.12);
+      --glass-hover: rgba(255,255,255,0.09);
+      --text-primary: #fff;
+      --text-muted: rgba(255,255,255,0.45);
+      --text-faint: rgba(255,255,255,0.28);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 4rem 1.5rem 2.5rem;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 0.5px solid rgba(255,255,255,0.2);
+      border-radius: 50px;
+      padding: 6px 20px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      color: rgba(255,255,255,0.65);
+      margin-bottom: 1.75rem;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      font-size: clamp(36px, 7vw, 60px);
+      font-weight: 300;
+      letter-spacing: -0.03em;
+      color: #fff;
+      line-height: 1.1;
+      margin-bottom: 0.6rem;
+    }
+
+    .hero h1 span { font-weight: 600; color: var(--accent); }
+
+    .hero p {
+      font-size: 16px;
+      color: var(--text-muted);
+      font-weight: 300;
+      letter-spacing: 0.01em;
+      margin-bottom: 2.25rem;
+    }
+
+    /* ── SEARCH ── */
+    .search-wrap {
+      max-width: 520px;
+      margin: 0 auto 1rem;
+      position: relative;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border: 0.5px solid rgba(255,255,255,0.18);
+      border-radius: 50px;
+      padding: 14px 20px 14px 48px;
+      font-size: 14px;
+      color: #fff;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .search-wrap input::placeholder { color: rgba(255,255,255,0.35); }
+
+    .search-wrap input:focus {
+      background: rgba(255,255,255,0.12);
+      border-color: var(--accent-border);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 17px;
+      color: rgba(255,255,255,0.38);
+      pointer-events: none;
+    }
+
+    /* ── STATS ── */
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      padding: 1.25rem 1.5rem 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      text-align: center;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 0.5px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 0.85rem 1.75rem;
+      min-width: 100px;
+    }
+
+    .stat-num {
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+
+    .stat-lbl {
+      font-size: 10px;
+      color: rgba(255,255,255,0.38);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    /* ── FILTERS ── */
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 0 1.5rem 2.5rem;
+    }
+
+    .filter-btn {
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 0.5px solid rgba(255,255,255,0.12);
+      border-radius: 50px;
+      padding: 7px 18px;
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      color: rgba(255,255,255,0.5);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      text-transform: uppercase;
+    }
+
+    .filter-btn:hover {
+      background: var(--accent-dim);
+      border-color: var(--accent-border);
+      color: var(--accent-text);
+    }
+
+    .filter-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent-border);
+      color: var(--accent-text);
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      height: 0.5px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      margin: 0 1.5rem 2.5rem;
+    }
+
+    /* ── CONTENT ── */
+    .content {
+      padding: 0 1.5rem 5rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .section { margin-bottom: 2.75rem; }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1rem;
+    }
+
+    .section-icon {
+      width: 38px;
+      height: 38px;
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 0.5px solid rgba(255,255,255,0.12);
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      color: rgba(255,255,255,0.5);
+      text-transform: uppercase;
+    }
+
+    .section-count {
+      margin-left: auto;
+      font-size: 11px;
+      color: rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.05);
+      border-radius: 50px;
+      padding: 3px 12px;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── CARD GRID ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(40px);
+      -webkit-backdrop-filter: blur(40px);
+      border: 0.5px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 1rem 1.25rem;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.16), transparent);
+      pointer-events: none;
+    }
+
+    .card:hover {
+      background: rgba(255,255,255,0.09);
+      border-color: rgba(167,139,250,0.3);
+      transform: translateY(-2px);
+    }
+
+    .cmd {
+      font-family: 'Helvetica Neue', Helvetica, Courier, monospace;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 0.01em;
+      margin-bottom: 5px;
+      word-break: break-all;
+      line-height: 1.4;
+    }
+
+    .desc {
+      font-size: 12px;
+      color: rgba(255,255,255,0.42);
+      font-weight: 300;
+      line-height: 1.55;
+      letter-spacing: 0.01em;
+    }
+
+    /* ── NO RESULTS ── */
+    .no-results {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: rgba(255,255,255,0.28);
+      font-size: 15px;
+      font-weight: 300;
+    }
+
+    .no-results i {
+      font-size: 40px;
+      display: block;
+      margin-bottom: 1rem;
+      opacity: 0.3;
+    }
+
+    /* ── BACK TO TOP ── */
+    #backToTop {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 0.5px solid rgba(255,255,255,0.15);
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: rgba(255,255,255,0.6);
+      font-size: 18px;
+      transition: all 0.2s;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #backToTop.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    #backToTop:hover {
+      background: var(--accent-dim);
+      border-color: var(--accent-border);
+      color: var(--accent-text);
+    }
+
+    mark {
+      background: rgba(167,139,250,0.3);
+      color: #c4b5fd;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    @media (max-width: 600px) {
+      .cards-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 32px; }
+      .stats-row { gap: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">
+    <i class="ti ti-brand-github"></i>
+    Git &amp; GitHub Command Reference
+  </div>
+  <h1>Git <span>Commands</span></h1>
+  <p>Complete reference — every command, every use case</p>
+
+  <div class="search-wrap">
+    <i class="ti ti-search search-icon"></i>
+    <input type="text" id="searchInput" placeholder="Search commands, descriptions…" autocomplete="off" spellcheck="false" />
+  </div>
+</div>
+
+<div class="stats-row">
+  <div class="stat"><div class="stat-num" id="totalCount">0</div><div class="stat-lbl">Commands</div></div>
+  <div class="stat"><div class="stat-num" id="catCount">0</div><div class="stat-lbl">Categories</div></div>
+  <div class="stat"><div class="stat-num" id="visCount">0</div><div class="stat-lbl">Visible</div></div>
+</div>
+
+<div class="filter-row" id="filterRow">
+  <button class="filter-btn active" data-cat="all">All</button>
+</div>
+
+<div class="divider"></div>
+<div class="content" id="content"></div>
+
+<button id="backToTop" title="Back to top"><i class="ti ti-arrow-up"></i></button>
+
+<script>
+  const DATA = [
+    {
+      cat: "Setup & Config", icon: "ti-settings", color: "#818cf8",
+      cmds: [
+        { cmd: "git config --global user.name \"Your Name\"", desc: "Set your global username" },
+        { cmd: "git config --global user.email \"email@example.com\"", desc: "Set your global email address" },
+        { cmd: "git config --global core.editor vim", desc: "Set the default text editor" },
+        { cmd: "git config --global color.ui auto", desc: "Enable colored terminal output" },
+        { cmd: "git config --list", desc: "List all configuration settings" },
+        { cmd: "git config --global alias.st status", desc: "Create a command alias (e.g. git st)" },
+        { cmd: "git config --global alias.co checkout", desc: "Alias: git co for checkout" },
+        { cmd: "git config --global alias.br branch", desc: "Alias: git br for branch" },
+        { cmd: "git config --global alias.lg \"log --oneline --graph --all\"", desc: "Alias for pretty log graph" },
+        { cmd: "git config --global core.autocrlf true", desc: "Handle line endings on Windows" },
+        { cmd: "git config --global core.autocrlf input", desc: "Handle line endings on Mac/Linux" },
+        { cmd: "git config --global merge.tool vimdiff", desc: "Set the merge conflict tool" },
+        { cmd: "git config --global credential.helper cache", desc: "Cache credentials in memory temporarily" },
+        { cmd: "git config --global credential.helper store", desc: "Store credentials permanently on disk" },
+        { cmd: "git config --global push.default current", desc: "Push current branch to same-name remote" },
+        { cmd: "git config --global pull.rebase false", desc: "Default pull strategy: merge" },
+        { cmd: "git config --global init.defaultBranch main", desc: "Set default branch name for new repos" },
+        { cmd: "git config --global core.excludesfile ~/.gitignore_global", desc: "Set a global gitignore file" },
+        { cmd: "git config --local user.email \"work@co.com\"", desc: "Set config only for this repository" },
+        { cmd: "git config --edit --global", desc: "Open global config file in editor" },
+      ]
+    },
+    {
+      cat: "Repository Init", icon: "ti-folder-plus", color: "#34d399",
+      cmds: [
+        { cmd: "git init", desc: "Initialize a new local repository" },
+        { cmd: "git init <directory>", desc: "Initialize a repo in a specific folder" },
+        { cmd: "git init --bare", desc: "Create a bare (server-side) repository" },
+        { cmd: "git clone <url>", desc: "Clone a remote repository locally" },
+        { cmd: "git clone <url> <directory>", desc: "Clone into a specific directory name" },
+        { cmd: "git clone --depth 1 <url>", desc: "Shallow clone — latest snapshot only" },
+        { cmd: "git clone --branch <branch> <url>", desc: "Clone a specific branch" },
+        { cmd: "git clone --mirror <url>", desc: "Mirror all refs from a remote repo" },
+        { cmd: "git clone --recurse-submodules <url>", desc: "Clone including all submodules" },
+        { cmd: "git clone --single-branch <url>", desc: "Clone only the default branch" },
+        { cmd: "git clone --no-tags <url>", desc: "Clone without fetching tags" },
+      ]
+    },
+    {
+      cat: "Staging & Snapshots", icon: "ti-camera", color: "#f59e0b",
+      cmds: [
+        { cmd: "git status", desc: "Show working tree and staging status" },
+        { cmd: "git status -s", desc: "Short format status output" },
+        { cmd: "git add <file>", desc: "Stage a specific file" },
+        { cmd: "git add .", desc: "Stage all changes in current directory" },
+        { cmd: "git add -A", desc: "Stage all changes (new, modified, deleted)" },
+        { cmd: "git add -p", desc: "Interactively stage chunks (patch mode)" },
+        { cmd: "git add -u", desc: "Stage only already-tracked files" },
+        { cmd: "git add -i", desc: "Launch interactive staging interface" },
+        { cmd: "git add -N <file>", desc: "Intend to add an untracked file" },
+        { cmd: "git commit -m \"message\"", desc: "Commit staged changes with a message" },
+        { cmd: "git commit -am \"message\"", desc: "Stage tracked files and commit in one step" },
+        { cmd: "git commit --amend", desc: "Modify the most recent commit" },
+        { cmd: "git commit --amend --no-edit", desc: "Amend without changing the message" },
+        { cmd: "git commit --amend -m \"new msg\"", desc: "Amend and change the commit message" },
+        { cmd: "git commit --allow-empty -m \"msg\"", desc: "Create a commit with no file changes" },
+        { cmd: "git commit -S -m \"message\"", desc: "Sign commit with GPG key" },
+        { cmd: "git rm <file>", desc: "Remove a file and stage the deletion" },
+        { cmd: "git rm --cached <file>", desc: "Untrack a file without deleting it" },
+        { cmd: "git mv <old> <new>", desc: "Rename/move a file and stage it" },
+        { cmd: "git restore <file>", desc: "Discard working directory changes (modern)" },
+        { cmd: "git restore --staged <file>", desc: "Unstage a file (modern syntax)" },
+        { cmd: "git restore --source=HEAD~1 <file>", desc: "Restore file from a specific commit" },
+      ]
+    },
+    {
+      cat: "Viewing & Diffing", icon: "ti-eye", color: "#38bdf8",
+      cmds: [
+        { cmd: "git diff", desc: "Show unstaged changes" },
+        { cmd: "git diff --staged", desc: "Show staged (cached) changes" },
+        { cmd: "git diff HEAD", desc: "Show all changes since last commit" },
+        { cmd: "git diff <branch1>..<branch2>", desc: "Diff between two branches" },
+        { cmd: "git diff <commit1> <commit2>", desc: "Diff between two specific commits" },
+        { cmd: "git diff --stat", desc: "Summary of changed files and line counts" },
+        { cmd: "git diff --name-only", desc: "List only the names of changed files" },
+        { cmd: "git diff --name-status", desc: "Show file names with change type (M/A/D)" },
+        { cmd: "git diff --word-diff", desc: "Show word-level (inline) differences" },
+        { cmd: "git diff --color-words", desc: "Highlight changed words in color" },
+        { cmd: "git diff --ignore-space-change", desc: "Ignore whitespace when diffing" },
+        { cmd: "git log", desc: "Show full commit history" },
+        { cmd: "git log --oneline", desc: "Compact single-line commit history" },
+        { cmd: "git log --oneline --graph --all", desc: "Visual ASCII branch graph of all refs" },
+        { cmd: "git log --author=\"Name\"", desc: "Filter commits by author name" },
+        { cmd: "git log --since=\"2 weeks ago\"", desc: "Show commits within a time range" },
+        { cmd: "git log --until=\"2024-01-01\"", desc: "Show commits before a date" },
+        { cmd: "git log -p", desc: "Show patches (diffs) with commit history" },
+        { cmd: "git log --follow <file>", desc: "Track file history through renames" },
+        { cmd: "git log -S \"search term\"", desc: "Find commits adding/removing a string" },
+        { cmd: "git log --grep=\"keyword\"", desc: "Search commit messages for a keyword" },
+        { cmd: "git log --no-merges", desc: "Exclude merge commits from log" },
+        { cmd: "git log --stat", desc: "Show file change statistics per commit" },
+        { cmd: "git log --format=\"%h %an %s\"", desc: "Custom log output format" },
+        { cmd: "git show <commit>", desc: "Show details of a specific commit" },
+        { cmd: "git show HEAD", desc: "Show the latest commit details" },
+        { cmd: "git show HEAD:<file>", desc: "Show a file's content at HEAD" },
+        { cmd: "git shortlog -sn", desc: "Summarize commit count per author" },
+        { cmd: "git blame <file>", desc: "Show who last changed each line" },
+        { cmd: "git blame -L 10,20 <file>", desc: "Blame a specific line range" },
+        { cmd: "git blame -w <file>", desc: "Blame ignoring whitespace changes" },
+        { cmd: "git whatchanged", desc: "Show which files changed in each commit" },
+      ]
+    },
+    {
+      cat: "Branching", icon: "ti-git-branch", color: "#f472b6",
+      cmds: [
+        { cmd: "git branch", desc: "List all local branches" },
+        { cmd: "git branch -a", desc: "List local and remote branches" },
+        { cmd: "git branch -r", desc: "List remote-tracking branches" },
+        { cmd: "git branch <name>", desc: "Create a new branch at current HEAD" },
+        { cmd: "git branch <name> <commit>", desc: "Create a branch at a specific commit" },
+        { cmd: "git checkout <branch>", desc: "Switch to an existing branch" },
+        { cmd: "git checkout -b <branch>", desc: "Create and switch to a new branch" },
+        { cmd: "git checkout -b <branch> origin/<branch>", desc: "Create local branch tracking remote" },
+        { cmd: "git switch <branch>", desc: "Switch to a branch (modern syntax)" },
+        { cmd: "git switch -c <branch>", desc: "Create and switch to branch (modern)" },
+        { cmd: "git switch -", desc: "Switch back to previous branch" },
+        { cmd: "git branch -d <branch>", desc: "Delete a merged branch safely" },
+        { cmd: "git branch -D <branch>", desc: "Force-delete a branch (unmerged ok)" },
+        { cmd: "git branch -m <old> <new>", desc: "Rename a branch" },
+        { cmd: "git branch -M main", desc: "Rename current branch to main (force)" },
+        { cmd: "git branch --merged", desc: "List branches merged into current" },
+        { cmd: "git branch --no-merged", desc: "List branches not yet merged" },
+        { cmd: "git branch -vv", desc: "Show tracking info for all local branches" },
+        { cmd: "git branch --contains <commit>", desc: "Find branches containing a commit" },
+        { cmd: "git checkout --track origin/<branch>", desc: "Create a tracking branch for remote" },
+        { cmd: "git branch --set-upstream-to=origin/<b> <b>", desc: "Set upstream for an existing branch" },
+        { cmd: "git branch --unset-upstream", desc: "Remove upstream tracking for a branch" },
+      ]
+    },
+    {
+      cat: "Merging", icon: "ti-git-merge", color: "#a78bfa",
+      cmds: [
+        { cmd: "git merge <branch>", desc: "Merge a branch into current branch" },
+        { cmd: "git merge --no-ff <branch>", desc: "Merge always creating a merge commit" },
+        { cmd: "git merge --ff-only <branch>", desc: "Only merge if fast-forward is possible" },
+        { cmd: "git merge --squash <branch>", desc: "Squash all branch commits into one staged change" },
+        { cmd: "git merge --abort", desc: "Abort an in-progress merge" },
+        { cmd: "git merge --continue", desc: "Continue after resolving merge conflicts" },
+        { cmd: "git merge -X theirs <branch>", desc: "Auto-resolve conflicts using their changes" },
+        { cmd: "git merge -X ours <branch>", desc: "Auto-resolve conflicts keeping our changes" },
+        { cmd: "git mergetool", desc: "Open the configured merge conflict tool" },
+        { cmd: "git cherry-pick <commit>", desc: "Apply a specific commit to current branch" },
+        { cmd: "git cherry-pick A..B", desc: "Apply a range of commits (A exclusive)" },
+        { cmd: "git cherry-pick A^..B", desc: "Apply a range of commits (A inclusive)" },
+        { cmd: "git cherry-pick --no-commit <commit>", desc: "Apply changes without auto-committing" },
+        { cmd: "git cherry-pick --abort", desc: "Abort a cherry-pick in progress" },
+        { cmd: "git cherry-pick --continue", desc: "Continue cherry-pick after fixing conflicts" },
+      ]
+    },
+    {
+      cat: "Rebasing", icon: "ti-transfer-vertical", color: "#fb923c",
+      cmds: [
+        { cmd: "git rebase <branch>", desc: "Rebase current branch onto another" },
+        { cmd: "git rebase -i HEAD~N", desc: "Interactive rebase of last N commits" },
+        { cmd: "git rebase -i --root", desc: "Interactive rebase from the very first commit" },
+        { cmd: "git rebase --onto <new> <old> <branch>", desc: "Rebase a range of commits onto a new base" },
+        { cmd: "git rebase --abort", desc: "Abort a rebase in progress" },
+        { cmd: "git rebase --continue", desc: "Continue after resolving conflict" },
+        { cmd: "git rebase --skip", desc: "Skip the current conflicting commit" },
+        { cmd: "git rebase --autosquash", desc: "Auto-squash fixup! and squash! commits" },
+        { cmd: "git rebase --autostash", desc: "Stash before rebase, pop after" },
+        { cmd: "git rebase --exec \"npm test\" origin/main", desc: "Run a command after each rebased commit" },
+        { cmd: "git rebase --keep-empty", desc: "Keep empty commits during rebase" },
+      ]
+    },
+    {
+      cat: "Stashing", icon: "ti-stack", color: "#2dd4bf",
+      cmds: [
+        { cmd: "git stash", desc: "Stash current working directory changes" },
+        { cmd: "git stash save \"message\"", desc: "Stash with a descriptive label" },
+        { cmd: "git stash push -m \"message\"", desc: "Push a named stash (modern syntax)" },
+        { cmd: "git stash push <file>", desc: "Stash only a specific file" },
+        { cmd: "git stash list", desc: "List all stashes" },
+        { cmd: "git stash apply", desc: "Apply most recent stash (keep it in list)" },
+        { cmd: "git stash apply stash@{N}", desc: "Apply a specific stash by index" },
+        { cmd: "git stash pop", desc: "Apply and remove the most recent stash" },
+        { cmd: "git stash pop stash@{N}", desc: "Pop a specific stash by index" },
+        { cmd: "git stash drop stash@{N}", desc: "Delete a specific stash" },
+        { cmd: "git stash clear", desc: "Delete all stashes permanently" },
+        { cmd: "git stash branch <branch>", desc: "Create a new branch from a stash" },
+        { cmd: "git stash show -p", desc: "Show patch diff of the latest stash" },
+        { cmd: "git stash show stash@{N} -p", desc: "Show diff of a specific stash" },
+        { cmd: "git stash --include-untracked", desc: "Stash including untracked files" },
+        { cmd: "git stash --all", desc: "Stash including ignored files too" },
+      ]
+    },
+    {
+      cat: "Remote Operations", icon: "ti-cloud", color: "#60a5fa",
+      cmds: [
+        { cmd: "git remote -v", desc: "List remote connections with their URLs" },
+        { cmd: "git remote add origin <url>", desc: "Add a remote named origin" },
+        { cmd: "git remote add <name> <url>", desc: "Add any named remote connection" },
+        { cmd: "git remote remove <name>", desc: "Remove a remote connection" },
+        { cmd: "git remote rename <old> <new>", desc: "Rename a remote" },
+        { cmd: "git remote set-url origin <url>", desc: "Update a remote's URL" },
+        { cmd: "git remote set-url --add origin <url>", desc: "Add a second URL to a remote" },
+        { cmd: "git remote show origin", desc: "Inspect details about the origin remote" },
+        { cmd: "git remote prune origin", desc: "Remove stale remote-tracking branches" },
+        { cmd: "git remote update", desc: "Fetch from all remotes" },
+        { cmd: "git fetch", desc: "Download remote changes without merging" },
+        { cmd: "git fetch origin", desc: "Fetch from origin specifically" },
+        { cmd: "git fetch --all", desc: "Fetch from all configured remotes" },
+        { cmd: "git fetch --prune", desc: "Fetch and remove deleted remote branches" },
+        { cmd: "git fetch origin <branch>", desc: "Fetch a specific remote branch" },
+        { cmd: "git pull", desc: "Fetch and merge remote changes into current" },
+        { cmd: "git pull origin <branch>", desc: "Pull from a specific remote branch" },
+        { cmd: "git pull --rebase", desc: "Pull and rebase instead of merging" },
+        { cmd: "git pull --ff-only", desc: "Pull only if fast-forward is possible" },
+        { cmd: "git pull --no-commit", desc: "Pull but do not auto-commit the merge" },
+        { cmd: "git push origin <branch>", desc: "Push a branch to origin" },
+        { cmd: "git push -u origin <branch>", desc: "Push and set upstream tracking" },
+        { cmd: "git push --all", desc: "Push all local branches to remote" },
+        { cmd: "git push --tags", desc: "Push all local tags to remote" },
+        { cmd: "git push origin --delete <branch>", desc: "Delete a branch on the remote" },
+        { cmd: "git push --force", desc: "Force push (overwrites remote history)" },
+        { cmd: "git push --force-with-lease", desc: "Safe force push — fails if remote changed" },
+        { cmd: "git push --dry-run", desc: "Simulate a push without sending data" },
+      ]
+    },
+    {
+      cat: "Tags", icon: "ti-tag", color: "#fbbf24",
+      cmds: [
+        { cmd: "git tag", desc: "List all tags in the repository" },
+        { cmd: "git tag -l \"v1.*\"", desc: "List tags matching a wildcard pattern" },
+        { cmd: "git tag <name>", desc: "Create a lightweight tag at HEAD" },
+        { cmd: "git tag <name> <commit>", desc: "Create a tag at a specific commit" },
+        { cmd: "git tag -a <name> -m \"message\"", desc: "Create an annotated tag with a message" },
+        { cmd: "git tag -s <name> -m \"msg\"", desc: "Create a GPG-signed annotated tag" },
+        { cmd: "git tag -d <name>", desc: "Delete a local tag" },
+        { cmd: "git push origin <tagname>", desc: "Push a single tag to remote" },
+        { cmd: "git push origin --tags", desc: "Push all local tags to remote" },
+        { cmd: "git push origin --delete <tagname>", desc: "Delete a tag from the remote" },
+        { cmd: "git show <tagname>", desc: "Show annotated tag metadata and diff" },
+        { cmd: "git describe --tags", desc: "Describe current commit relative to nearest tag" },
+        { cmd: "git describe --abbrev=0", desc: "Show only the most recent tag name" },
+        { cmd: "git checkout <tagname>", desc: "Check out code at a tag (detached HEAD)" },
+        { cmd: "git checkout -b <branch> <tagname>", desc: "Create branch from a tag" },
+      ]
+    },
+    {
+      cat: "Undoing Changes", icon: "ti-rotate-2", color: "#f87171",
+      cmds: [
+        { cmd: "git revert <commit>", desc: "Create a new commit undoing specified commit" },
+        { cmd: "git revert HEAD", desc: "Revert the most recent commit" },
+        { cmd: "git revert HEAD~3..HEAD", desc: "Revert a range of commits" },
+        { cmd: "git revert --no-commit <commit>", desc: "Revert changes without auto-committing" },
+        { cmd: "git revert --abort", desc: "Abort a revert in progress" },
+        { cmd: "git reset HEAD <file>", desc: "Unstage a file, keep changes in working dir" },
+        { cmd: "git reset --soft HEAD~1", desc: "Undo commit but keep changes staged" },
+        { cmd: "git reset --mixed HEAD~1", desc: "Undo commit and unstage changes" },
+        { cmd: "git reset --hard HEAD~1", desc: "Undo commit and discard all changes" },
+        { cmd: "git reset --hard origin/<branch>", desc: "Reset local branch to match remote exactly" },
+        { cmd: "git reset <commit>", desc: "Move HEAD to a specific commit" },
+        { cmd: "git checkout -- <file>", desc: "Discard working directory changes to a file" },
+        { cmd: "git restore <file>", desc: "Discard working changes (modern syntax)" },
+        { cmd: "git restore --staged <file>", desc: "Unstage a file (modern syntax)" },
+        { cmd: "git clean -fd", desc: "Remove untracked files and directories" },
+        { cmd: "git clean -n", desc: "Dry-run: preview files that would be cleaned" },
+        { cmd: "git clean -fx", desc: "Remove untracked and ignored files" },
+        { cmd: "git clean -i", desc: "Interactive clean — choose what to remove" },
+      ]
+    },
+    {
+      cat: "Reflog & Recovery", icon: "ti-history", color: "#c084fc",
+      cmds: [
+        { cmd: "git reflog", desc: "Show full history of HEAD movements" },
+        { cmd: "git reflog show <branch>", desc: "Show reflog for a specific branch" },
+        { cmd: "git reflog show --all", desc: "Show reflog for all refs" },
+        { cmd: "git reflog expire --expire=now --all", desc: "Expire all reflog entries immediately" },
+        { cmd: "git checkout -b <branch> <hash>", desc: "Recover a deleted branch from its hash" },
+        { cmd: "git fsck --lost-found", desc: "Find unreachable (dangling) commits" },
+        { cmd: "git stash list", desc: "Check for accidentally dropped stashes" },
+      ]
+    },
+    {
+      cat: "Submodules", icon: "ti-box", color: "#6ee7b7",
+      cmds: [
+        { cmd: "git submodule add <url>", desc: "Add a submodule to the repository" },
+        { cmd: "git submodule add <url> <path>", desc: "Add submodule at a specific path" },
+        { cmd: "git submodule init", desc: "Initialize submodule config entries" },
+        { cmd: "git submodule update", desc: "Fetch and checkout registered submodules" },
+        { cmd: "git submodule update --init --recursive", desc: "Init and update all nested submodules" },
+        { cmd: "git submodule update --remote", desc: "Update submodule to latest upstream" },
+        { cmd: "git submodule foreach git pull", desc: "Pull latest in all submodules" },
+        { cmd: "git submodule foreach git status", desc: "Run git status in each submodule" },
+        { cmd: "git submodule status", desc: "Show current submodule commit state" },
+        { cmd: "git submodule deinit <path>", desc: "Unregister a submodule" },
+        { cmd: "git submodule deinit --all", desc: "Unregister all submodules" },
+        { cmd: "git rm <submodule-path>", desc: "Remove a submodule from the repository" },
+        { cmd: "git clone --recurse-submodules <url>", desc: "Clone repo including all submodules" },
+      ]
+    },
+    {
+      cat: "Worktrees", icon: "ti-layout-distribute-vertical", color: "#93c5fd",
+      cmds: [
+        { cmd: "git worktree add <path> <branch>", desc: "Check out a branch into a new worktree" },
+        { cmd: "git worktree add -b <branch> <path>", desc: "Create new branch and add worktree" },
+        { cmd: "git worktree list", desc: "List all active working trees" },
+        { cmd: "git worktree remove <path>", desc: "Remove an additional worktree" },
+        { cmd: "git worktree prune", desc: "Clean up stale worktree references" },
+        { cmd: "git worktree move <old> <new>", desc: "Move a worktree to a different path" },
+        { cmd: "git worktree lock <path>", desc: "Prevent a worktree from being pruned" },
+        { cmd: "git worktree unlock <path>", desc: "Allow a worktree to be pruned again" },
+      ]
+    },
+    {
+      cat: "Searching", icon: "ti-search", color: "#fca5a5",
+      cmds: [
+        { cmd: "git grep \"pattern\"", desc: "Search all tracked files for a pattern" },
+        { cmd: "git grep -n \"pattern\"", desc: "Search and show matching line numbers" },
+        { cmd: "git grep -l \"pattern\"", desc: "List only files matching the pattern" },
+        { cmd: "git grep --count \"pattern\"", desc: "Count matches per file" },
+        { cmd: "git grep -i \"pattern\"", desc: "Case-insensitive search" },
+        { cmd: "git grep \"pattern\" -- *.js", desc: "Search only within certain file types" },
+        { cmd: "git bisect start", desc: "Start binary search to find a bug" },
+        { cmd: "git bisect good <commit>", desc: "Mark a known-good commit for bisect" },
+        { cmd: "git bisect bad <commit>", desc: "Mark a known-bad commit for bisect" },
+        { cmd: "git bisect reset", desc: "End bisect session and restore HEAD" },
+        { cmd: "git bisect run <test-script>", desc: "Automate bisect with a test script" },
+        { cmd: "git bisect skip", desc: "Skip current commit during bisect" },
+        { cmd: "git bisect log", desc: "Show bisect steps taken so far" },
+      ]
+    },
+    {
+      cat: "GitHub CLI — PRs & Issues", icon: "ti-brand-github", color: "#a78bfa",
+      cmds: [
+        { cmd: "gh auth login", desc: "Authenticate the GitHub CLI" },
+        { cmd: "gh auth status", desc: "Check current authentication status" },
+        { cmd: "gh auth logout", desc: "Log out of GitHub CLI" },
+        { cmd: "gh pr create", desc: "Create a pull request interactively" },
+        { cmd: "gh pr create --title \"T\" --body \"B\"", desc: "Create PR with title and body" },
+        { cmd: "gh pr create --draft", desc: "Create a draft pull request" },
+        { cmd: "gh pr list", desc: "List open pull requests" },
+        { cmd: "gh pr list --state all", desc: "List PRs including closed/merged" },
+        { cmd: "gh pr checkout <number>", desc: "Check out a pull request locally" },
+        { cmd: "gh pr merge <number>", desc: "Merge a pull request" },
+        { cmd: "gh pr merge --squash <number>", desc: "Merge PR using squash merge" },
+        { cmd: "gh pr review --approve", desc: "Approve a pull request" },
+        { cmd: "gh pr review --request-changes -b \"note\"", desc: "Request changes on a PR" },
+        { cmd: "gh pr review --comment -b \"text\"", desc: "Leave a comment review" },
+        { cmd: "gh pr status", desc: "Show status of your open pull requests" },
+        { cmd: "gh pr view <number>", desc: "View pull request details" },
+        { cmd: "gh pr view --web", desc: "Open current PR in the browser" },
+        { cmd: "gh pr diff <number>", desc: "View diff of a pull request" },
+        { cmd: "gh pr close <number>", desc: "Close a pull request without merging" },
+        { cmd: "gh pr reopen <number>", desc: "Reopen a closed pull request" },
+        { cmd: "gh issue create", desc: "Create a new issue interactively" },
+        { cmd: "gh issue create --title \"T\" --body \"B\"", desc: "Create issue with title and body" },
+        { cmd: "gh issue list", desc: "List open issues" },
+        { cmd: "gh issue list --label bug", desc: "List issues with a specific label" },
+        { cmd: "gh issue close <number>", desc: "Close an issue" },
+        { cmd: "gh issue reopen <number>", desc: "Reopen a closed issue" },
+        { cmd: "gh issue view <number>", desc: "View issue details in terminal" },
+        { cmd: "gh issue comment <number> -b \"text\"", desc: "Add a comment to an issue" },
+        { cmd: "gh repo create", desc: "Create a new GitHub repository" },
+        { cmd: "gh repo fork", desc: "Fork a repository on GitHub" },
+        { cmd: "gh repo clone <owner>/<repo>", desc: "Clone a GitHub repository" },
+        { cmd: "gh repo view", desc: "View repository details" },
+        { cmd: "gh repo view --web", desc: "Open repository in browser" },
+        { cmd: "gh release create <tag>", desc: "Create a new GitHub release" },
+        { cmd: "gh release list", desc: "List all releases for the repository" },
+        { cmd: "gh release download <tag>", desc: "Download assets for a release" },
+        { cmd: "gh release delete <tag>", desc: "Delete a release" },
+        { cmd: "gh gist create <file>", desc: "Create a new GitHub Gist from a file" },
+        { cmd: "gh gist list", desc: "List your GitHub Gists" },
+        { cmd: "gh workflow list", desc: "List GitHub Actions workflows" },
+        { cmd: "gh workflow run <workflow>", desc: "Trigger a workflow manually" },
+        { cmd: "gh run list", desc: "List recent workflow runs" },
+        { cmd: "gh run view <run-id>", desc: "View details of a workflow run" },
+      ]
+    },
+    {
+      cat: "Git LFS", icon: "ti-database", color: "#34d399",
+      cmds: [
+        { cmd: "git lfs install", desc: "Initialize Git LFS in the repository" },
+        { cmd: "git lfs track \"*.psd\"", desc: "Track a file pattern with LFS" },
+        { cmd: "git lfs track \"*.zip\" \"*.mp4\"", desc: "Track multiple patterns at once" },
+        { cmd: "git lfs untrack \"*.psd\"", desc: "Stop tracking a pattern with LFS" },
+        { cmd: "git lfs ls-files", desc: "List all LFS-tracked files" },
+        { cmd: "git lfs status", desc: "Show LFS status of working tree" },
+        { cmd: "git lfs pull", desc: "Download LFS files for current branch" },
+        { cmd: "git lfs fetch --all", desc: "Fetch all LFS objects from remote" },
+        { cmd: "git lfs push origin <branch>", desc: "Push LFS objects to remote" },
+        { cmd: "git lfs push --all origin", desc: "Push all LFS objects to remote" },
+        { cmd: "git lfs migrate import --include=\"*.psd\"", desc: "Convert existing large files to LFS" },
+        { cmd: "git lfs migrate info", desc: "Show LFS migration candidates" },
+        { cmd: "git lfs prune", desc: "Remove old local LFS object cache" },
+        { cmd: "git lfs version", desc: "Show Git LFS version" },
+        { cmd: "git lfs env", desc: "Display LFS environment information" },
+      ]
+    },
+    {
+      cat: "Advanced & Internals", icon: "ti-terminal-2", color: "#fb923c",
+      cmds: [
+        { cmd: "git archive --format=zip HEAD > out.zip", desc: "Export repo snapshot as a zip file" },
+        { cmd: "git archive --prefix=proj/ HEAD | gzip > proj.tar.gz", desc: "Export as gzipped tarball" },
+        { cmd: "git bundle create repo.bundle --all", desc: "Bundle all refs into a portable file" },
+        { cmd: "git bundle verify repo.bundle", desc: "Verify integrity of a bundle file" },
+        { cmd: "git bundle unbundle repo.bundle", desc: "Unbundle a git bundle file" },
+        { cmd: "git format-patch HEAD~N", desc: "Export last N commits as patch files" },
+        { cmd: "git format-patch origin/main", desc: "Export all commits not on main as patches" },
+        { cmd: "git apply patch.patch", desc: "Apply a patch file to working tree" },
+        { cmd: "git am patch.patch", desc: "Apply a mailbox-format patch as a commit" },
+        { cmd: "git am --3way patch.patch", desc: "Apply patch with 3-way merge fallback" },
+        { cmd: "git cat-file -t <hash>", desc: "Show type of a Git object (blob/tree/commit)" },
+        { cmd: "git cat-file -p <hash>", desc: "Pretty-print contents of a Git object" },
+        { cmd: "git ls-tree HEAD", desc: "List tree contents at HEAD" },
+        { cmd: "git ls-tree HEAD -- <path>", desc: "List tree at HEAD for a specific path" },
+        { cmd: "git ls-files", desc: "List all tracked files in the index" },
+        { cmd: "git ls-files --others --exclude-standard", desc: "List untracked files" },
+        { cmd: "git ls-files -m", desc: "List modified tracked files" },
+        { cmd: "git count-objects -vH", desc: "Show loose object stats in human-readable form" },
+        { cmd: "git gc", desc: "Garbage collect and optimize repository" },
+        { cmd: "git gc --aggressive", desc: "More thorough but slower optimization" },
+        { cmd: "git gc --prune=now", desc: "Prune all unreachable objects immediately" },
+        { cmd: "git prune", desc: "Remove unreachable loose objects" },
+        { cmd: "git rerere", desc: "Reuse recorded resolution for conflicts" },
+        { cmd: "git rerere status", desc: "Show which conflicts have been recorded" },
+        { cmd: "git notes add -m \"note\" <commit>", desc: "Attach a note to a commit" },
+        { cmd: "git notes show <commit>", desc: "Show notes attached to a commit" },
+        { cmd: "git notes edit <commit>", desc: "Edit the note on a commit" },
+        { cmd: "git notes remove <commit>", desc: "Remove notes from a commit" },
+        { cmd: "git replace <old> <new>", desc: "Substitute one object for another transparently" },
+        { cmd: "git verify-commit <commit>", desc: "Verify GPG signature of a commit" },
+        { cmd: "git verify-tag <tag>", desc: "Verify GPG signature of a tag" },
+        { cmd: "git log --show-signature", desc: "Show GPG signature status in commit log" },
+        { cmd: "git hash-object <file>", desc: "Compute SHA-1 hash of a file" },
+        { cmd: "git update-index --assume-unchanged <file>", desc: "Tell git to ignore changes to a tracked file" },
+        { cmd: "git update-index --no-assume-unchanged <file>", desc: "Undo assume-unchanged" },
+        { cmd: "git check-ignore -v <file>", desc: "Show which .gitignore rule matches a file" },
+        { cmd: "git rev-parse HEAD", desc: "Get the SHA hash of HEAD" },
+        { cmd: "git rev-parse --abbrev-ref HEAD", desc: "Get the current branch name" },
+        { cmd: "git symbolic-ref HEAD", desc: "Show what HEAD points to" },
+      ]
+    }
+  ];
+
+  const totalCmds = DATA.reduce((a, d) => a + d.cmds.length, 0);
+  document.getElementById('totalCount').textContent = totalCmds;
+  document.getElementById('catCount').textContent = DATA.length;
+
+  const filterRow = document.getElementById('filterRow');
+  DATA.forEach(d => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn';
+    btn.dataset.cat = d.cat;
+    btn.textContent = d.cat;
+    filterRow.appendChild(btn);
+  });
+
+  let currentCat = 'all';
+  let searchTerm = '';
+
+  filterRow.addEventListener('click', e => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentCat = btn.dataset.cat;
+    render();
+  });
+
+  document.getElementById('searchInput').addEventListener('input', e => {
+    searchTerm = e.target.value.toLowerCase().trim();
+    render();
+  });
+
+  function esc(str) {
+    return str.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function highlight(text, term) {
+    if (!term) return esc(text);
+    const safe = esc(text);
+    const re = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+    return safe.replace(re, '<mark>$1</mark>');
+  }
+
+  function render() {
+    const content = document.getElementById('content');
+    content.innerHTML = '';
+    let totalVis = 0;
+
+    const filtered = DATA.filter(s => currentCat === 'all' || s.cat === currentCat);
+
+    filtered.forEach(section => {
+      const cmds = searchTerm
+        ? section.cmds.filter(c =>
+            c.cmd.toLowerCase().includes(searchTerm) ||
+            c.desc.toLowerCase().includes(searchTerm)
+          )
+        : section.cmds;
+
+      if (!cmds.length) return;
+      totalVis += cmds.length;
+
+      const sec = document.createElement('div');
+      sec.className = 'section';
+      sec.innerHTML = `
+        <div class="section-header">
+          <div class="section-icon" style="color:${section.color}">
+            <i class="ti ${section.icon}" aria-hidden="true"></i>
+          </div>
+          <span class="section-title">${esc(section.cat)}</span>
+          <span class="section-count">${cmds.length}</span>
+        </div>
+        <div class="cards-grid">
+          ${cmds.map(c => `
+            <div class="card">
+              <div class="cmd">${highlight(c.cmd, searchTerm)}</div>
+              <div class="desc">${highlight(c.desc, searchTerm)}</div>
+            </div>`).join('')}
+        </div>`;
+      content.appendChild(sec);
+    });
+
+    if (totalVis === 0) {
+      content.innerHTML = `<div class="no-results">
+        <i class="ti ti-search"></i>
+        No commands found for "<strong style="color:rgba(255,255,255,.65)">${esc(searchTerm)}</strong>"
+      </div>`;
+    }
+
+    document.getElementById('visCount').textContent = totalVis;
+  }
+
+  const backToTop = document.getElementById('backToTop');
+  window.addEventListener('scroll', () => {
+    backToTop.classList.toggle('visible', window.scrollY > 400);
+  });
+  backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  render();
+</script>
+</body>
+</html>
